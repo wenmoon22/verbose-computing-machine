@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EtherDrop – ETH Giveaway</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #04080f;
+    --surface: #0a1220;
+    --surface2: #0f1a2c;
+    --border: #172338;
+    --accent: #00d4ff;
+    --accent2: #6c4ff6;
+    --gold: #e8b94a;
+    --gold2: #f5d07a;
+    --green: #22d17a;
+    --red: #e8455a;
+    --text: #ddeeff;
+    --text2: #a8c0d8;
+    --muted: #4a6a88;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    font-family: 'Outfit', sans-serif;
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow-x: hidden;
+    position: relative;
+    padding: 48px 0;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.025) 1px, transparent 1px);
+    background-size: 44px 44px;
+    animation: gridDrift 25s linear infinite;
+    pointer-events: none; z-index: 0;
+  }
+  @keyframes gridDrift { 0%{background-position:0 0} 100%{background-position:44px 44px} }
+
+  .orb { position: fixed; border-radius: 50%; filter: blur(100px); pointer-events: none; z-index: 0; }
+  .orb1 { width: 500px; height: 500px; background: var(--accent2); top: -150px; left: -150px; opacity: 0.12; animation: f1 10s ease-in-out infinite; }
+  .orb2 { width: 380px; height: 380px; background: var(--accent); bottom: -120px; right: -120px; opacity: 0.09; animation: f2 12s ease-in-out infinite; }
+  .orb3 { width: 240px; height: 240px; background: var(--gold); top: 45%; left: 48%; opacity: 0.04; animation: f1 8s ease-in-out infinite reverse; }
+  @keyframes f1 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(40px,50px)} }
+  @keyframes f2 { 0%,100%{transform:translate(0,0)} 50%{transform:translate(-40px,-40px)} }
+
+  .wrapper { position: relative; z-index: 1; width: 100%; max-width: 480px; padding: 20px; }
+
+  /* Header */
+  .header { text-align: center; margin-bottom: 30px; animation: fadeDown 0.7s cubic-bezier(.22,1,.36,1) both; }
+  .logo { display: inline-flex; align-items: center; gap: 11px; margin-bottom: 22px; }
+  .logo-mark {
+    width: 40px; height: 40px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border-radius: 12px; display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 0 24px rgba(0,212,255,0.22);
+  }
+  .logo-mark svg { width: 22px; height: 22px; }
+  .logo-text { font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
+
+  .live-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    background: rgba(0,212,255,0.07); border: 1px solid rgba(0,212,255,0.2);
+    color: var(--accent); font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 5px 14px; border-radius: 100px;
+    margin-bottom: 20px; letter-spacing: 1.5px; text-transform: uppercase;
+  }
+  .live-dot {
+    width: 6px; height: 6px; background: var(--accent);
+    border-radius: 50%; box-shadow: 0 0 6px var(--accent);
+    animation: pulseDot 1.4s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+  h1 { font-size: 46px; font-weight: 800; line-height: 1.04; letter-spacing: -2px; margin-bottom: 12px; }
+  h1 .grad {
+    background: linear-gradient(95deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .subtitle { color: var(--text2); font-size: 14px; line-height: 1.65; font-weight: 400; }
+
+  /* Countdown */
+  .countdown { display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 24px; }
+  .count-block { text-align: center; }
+  .count-num {
+    font-family: 'DM Mono', monospace; font-size: 26px; font-weight: 500; color: var(--text);
+    display: block; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+    border-radius: 10px; width: 58px; padding: 8px 0;
+  }
+  .count-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 5px; display: block; font-family: 'DM Mono', monospace; }
+  .colon { font-family: 'DM Mono', monospace; font-size: 24px; color: var(--muted); margin-bottom: 18px; animation: blink 1s step-start infinite; }
+
+  /* Card */
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 20px; padding: 28px; margin-bottom: 12px;
+    position: relative; overflow: hidden;
+  }
+  .card::before {
+    content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent);
+  }
+  .card.anim { animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) 0.1s both; }
+
+  /* Reward */
+  .reward-block { text-align: center; padding: 20px 0 26px; border-bottom: 1px solid var(--border); margin-bottom: 24px; }
+  .eth-symbol { font-family: 'DM Mono', monospace; font-size: 20px; color: var(--gold); display: block; margin-bottom: 4px; letter-spacing: 2px; opacity: 0.8; }
+  .eth-amount {
+    font-size: 72px; font-weight: 800; letter-spacing: -4px; line-height: 1;
+    background: linear-gradient(140deg, var(--gold2), var(--gold), #c8860a);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    animation: glow 3s ease-in-out infinite;
+  }
+  @keyframes glow { 0%,100%{opacity:1} 50%{opacity:0.88} }
+  .eth-unit { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 6px; letter-spacing: 3px; text-transform: uppercase; }
+  .usd-equiv { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--muted); margin-top: 8px; }
+  .network-tag {
+    display: inline-flex; align-items: center; gap: 5px;
+    background: rgba(108,79,246,0.1); border: 1px solid rgba(108,79,246,0.22);
+    color: #a899f8; font-family: 'DM Mono', monospace;
+    font-size: 10px; padding: 4px 12px; border-radius: 100px; margin-top: 12px; letter-spacing: 1px;
+  }
+
+  /* Stats */
+  .stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+  .stat { background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 14px; padding: 14px 10px; text-align: center; transition: border-color 0.2s; }
+  .stat:hover { border-color: rgba(0,212,255,0.18); }
+  .stat-value { font-family: 'DM Mono', monospace; font-size: 20px; font-weight: 500; color: var(--accent); }
+  .stat-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-top: 4px; font-family: 'DM Mono', monospace; }
+
+  .field-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 8px; display: block; }
+
+  /* Wallet box */
+  .wallet-section { margin-bottom: 20px; }
+  .wallet-box {
+    display: flex; align-items: center; gap: 10px;
+    background: rgba(0,212,255,0.03); border: 1px solid rgba(0,212,255,0.14);
+    border-radius: 12px; padding: 13px 16px; transition: border-color 0.2s;
+  }
+  .wallet-box:hover { border-color: rgba(0,212,255,0.28); }
+  .status-dot {
+    width: 8px; height: 8px; background: var(--green);
+    border-radius: 50%; flex-shrink: 0;
+    animation: statusGlow 2s ease-in-out infinite;
+  }
+  @keyframes statusGlow { 0%,100%{box-shadow:0 0 6px var(--green)} 50%{box-shadow:0 0 16px var(--green),0 0 24px rgba(34,209,122,0.25)} }
+  .wallet-addr { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text); flex: 1; }
+  .icon-btn {
+    background: none; border: none; color: var(--muted); cursor: pointer;
+    padding: 5px; border-radius: 6px; transition: color 0.2s, background 0.2s;
+    display: flex; align-items: center;
+  }
+  .icon-btn:hover { color: var(--accent); background: rgba(0,212,255,0.08); }
+  .icon-btn svg { width: 15px; height: 15px; }
+
+  /* Progress */
+  .progress-section { margin-bottom: 22px; }
+  .progress-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .progress-label { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .progress-count { font-size: 11px; color: var(--accent); font-family: 'DM Mono', monospace; }
+  .progress-bar { height: 6px; background: rgba(255,255,255,0.05); border-radius: 100px; overflow: hidden; }
+  .progress-fill {
+    height: 100%; background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 100px; box-shadow: 0 0 12px rgba(0,212,255,0.35);
+    animation: fillIn 1.8s cubic-bezier(.22,1,.36,1) 0.3s both;
+  }
+  @keyframes fillIn { from{width:0%} }
+
+  /* Buttons */
+  .btn-primary {
+    width: 100%; padding: 17px;
+    background: linear-gradient(135deg, var(--accent2), var(--accent));
+    border: none; border-radius: 14px; color: #fff;
+    font-family: 'Outfit', sans-serif; font-size: 15px; font-weight: 700;
+    cursor: pointer; position: relative; overflow: hidden;
+    transition: transform 0.15s, box-shadow 0.2s;
+    box-shadow: 0 4px 28px rgba(0,212,255,0.15), 0 0 0 1px rgba(255,255,255,0.04) inset;
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(0,212,255,0.32); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary::after { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.1), transparent 60%); pointer-events: none; }
+  .btn-primary:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    width: 100%; padding: 13px; background: transparent;
+    border: 1px solid var(--border); border-radius: 12px; color: var(--muted);
+    font-family: 'Outfit', sans-serif; font-size: 13px; font-weight: 500;
+    cursor: pointer; margin-top: 10px; transition: border-color 0.2s, color 0.2s, background 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--red); color: var(--red); background: rgba(232,69,90,0.05); }
+
+  /* Connect card inner */
+  .connect-inner { text-align: center; padding: 16px 0; }
+  .connect-glyph {
+    width: 68px; height: 68px;
+    background: linear-gradient(135deg, rgba(0,212,255,0.07), rgba(108,79,246,0.07));
+    border: 1px solid var(--border); border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 18px; box-shadow: 0 0 28px rgba(0,212,255,0.07);
+  }
+  .connect-glyph svg { width: 30px; height: 30px; }
+  .connect-title { font-size: 21px; font-weight: 700; letter-spacing: -0.5px; margin-bottom: 8px; }
+  .connect-desc { color: var(--text2); font-size: 13px; line-height: 1.65; margin-bottom: 26px; }
+
+  /* Wallet options */
+  .wallet-options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+  .wallet-option {
+    display: flex; align-items: center; gap: 14px;
+    background: rgba(255,255,255,0.02); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px 16px;
+    cursor: pointer; transition: border-color 0.2s, background 0.2s, transform 0.15s; text-align: left;
+  }
+  .wallet-option:hover { border-color: rgba(0,212,255,0.24); background: rgba(0,212,255,0.025); transform: translateY(-1px); }
+  .wallet-option:active { transform: translateY(0); }
+  .w-logo { width: 38px; height: 38px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+  .w-logo svg { width: 22px; height: 22px; }
+  .w-name { font-size: 14px; font-weight: 600; color: var(--text); display: block; }
+  .w-desc { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  .w-arrow { margin-left: auto; color: var(--muted); display: flex; align-items: center; }
+  .w-arrow svg { width: 15px; height: 15px; }
+
+  .sep { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 11px; font-family: 'DM Mono', monospace; margin-bottom: 14px; }
+  .sep::before, .sep::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .secure-note { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); line-height: 1.7; display: flex; align-items: center; justify-content: center; gap: 7px; }
+  .secure-note svg { width: 13px; height: 13px; flex-shrink: 0; }
+
+  /* Feed */
+  .feed-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 20px; margin-bottom: 12px;
+    animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) 0.2s both;
+  }
+  .feed-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+  .feed-title { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; text-transform: uppercase; letter-spacing: 1.5px; }
+  .feed-live { display: flex; align-items: center; gap: 5px; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--green); letter-spacing: 1px; }
+  .feed-live-dot { width: 5px; height: 5px; background: var(--green); border-radius: 50%; animation: blink 1s step-start infinite; }
+  .feed-item { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.03); animation: slideIn 0.4s ease both; }
+  .feed-item:last-child { border-bottom: none; padding-bottom: 0; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+  .feed-avatar { width: 30px; height: 30px; border-radius: 50%; background: linear-gradient(135deg, var(--accent2), var(--accent)); flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; }
+  .feed-info { flex: 1; min-width: 0; }
+  .feed-addr { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .feed-tx { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+  .feed-right { text-align: right; flex-shrink: 0; }
+  .feed-amount { font-family: 'DM Mono', monospace; font-size: 12px; color: var(--gold); font-weight: 500; display: block; }
+  .feed-time { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); }
+
+  /* Footer */
+  .footer { text-align: center; animation: fadeUp 0.7s cubic-bezier(.22,1,.36,1) 0.3s both; }
+  .info-row { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); margin-bottom: 8px; }
+  .info-row a { color: var(--accent); text-decoration: none; }
+  .info-row a:hover { text-decoration: underline; }
+  .info-dot { color: var(--border); }
+  .powered { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); opacity: 0.4; }
+
+  /* Modal */
+  .modal-overlay {
+    position: fixed; inset: 0; background: rgba(4,8,15,0.88);
+    backdrop-filter: blur(10px); z-index: 100;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.25s;
+  }
+  .modal-overlay.open { opacity: 1; pointer-events: all; }
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 32px 26px; width: 100%; max-width: 400px; text-align: center;
+    transform: scale(0.93) translateY(18px); transition: transform 0.3s cubic-bezier(.22,1,.36,1); position: relative;
+  }
+  .modal::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(0,212,255,0.3), transparent); }
+  .modal-overlay.open .modal { transform: scale(1) translateY(0); }
+  .modal-close {
+    position: absolute; top: 14px; right: 14px;
+    background: rgba(255,255,255,0.05); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted); width: 30px; height: 30px;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: background 0.2s, color 0.2s; font-size: 15px; font-family: 'Outfit', sans-serif;
+  }
+  .modal-close:hover { background: rgba(255,255,255,0.1); color: var(--text); }
+
+  /* Success overlay */
+  .success-overlay {
+    position: fixed; inset: 0; background: rgba(4,8,15,0.94);
+    backdrop-filter: blur(14px); z-index: 200;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity 0.3s;
+  }
+  .success-overlay.open { opacity: 1; pointer-events: all; }
+  .success-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 22px; padding: 40px 28px; width: 100%; max-width: 400px; text-align: center;
+    transform: scale(0.9); transition: transform 0.4s cubic-bezier(.22,1,.36,1); position: relative; overflow: hidden;
+  }
+  .success-overlay.open .success-card { transform: scale(1); }
+  .success-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--green), var(--accent), var(--green)); background-size: 200%; animation: shimmer 2s linear infinite; }
+  @keyframes shimmer { 0%{background-position:0%} 100%{background-position:200%} }
+
+  .success-ring {
+    width: 76px; height: 76px; border: 2px solid rgba(34,209,122,0.3); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+    background: radial-gradient(circle, rgba(34,209,122,0.1), transparent);
+    box-shadow: 0 0 36px rgba(34,209,122,0.18);
+    animation: popIn 0.5s cubic-bezier(.34,1.56,.64,1) 0.1s both;
+  }
+  .success-ring svg { width: 36px; height: 36px; }
+  @keyframes popIn { from{opacity:0;transform:scale(0.5)} to{opacity:1;transform:scale(1)} }
+
+  .success-title { font-size: 26px; font-weight: 800; letter-spacing: -1px; margin-bottom: 8px; color: var(--green); }
+  .success-sub { color: var(--text2); font-size: 13px; line-height: 1.6; margin-bottom: 26px; }
+  .success-amount { background: rgba(34,209,122,0.05); border: 1px solid rgba(34,209,122,0.18); border-radius: 16px; padding: 20px; margin-bottom: 22px; }
+  .success-eth { font-size: 52px; font-weight: 800; letter-spacing: -2px; background: linear-gradient(135deg, var(--green), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .success-eth-label { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-top: 4px; }
+  .tx-row { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.02); border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px; margin-bottom: 20px; }
+  .tx-label { font-family: 'DM Mono', monospace; font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .tx-hash { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--accent); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tx-link { color: var(--accent); font-size: 12px; text-decoration: none; flex-shrink: 0; display: flex; align-items: center; }
+  .tx-link svg { width: 13px; height: 13px; }
+
+  .confetti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+  .confetti-piece { position: absolute; border-radius: 2px; animation: cFall linear both; }
+  @keyframes cFall { 0%{transform:translateY(-10px) rotate(0deg);opacity:1} 100%{transform:translateY(580px) rotate(700deg);opacity:0} }
+
+  /* Spinner */
+  .spinner { width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.25); border-top-color: #fff; border-radius: 50%; display: inline-block; animation: spin 0.65s linear infinite; margin-right: 8px; vertical-align: middle; }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 22px; left: 50%;
+    transform: translateX(-50%) translateY(70px);
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 11px 20px;
+    font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text);
+    z-index: 300; white-space: nowrap;
+    transition: transform 0.3s cubic-bezier(.22,1,.36,1);
+    box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @keyframes fadeDown { from{opacity:0;transform:translateY(-22px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeUp   { from{opacity:0;transform:translateY(22px)}  to{opacity:1;transform:translateY(0)} }
+
+  @media (max-width: 480px) {
+    h1 { font-size: 36px; }
+    .eth-amount { font-size: 58px; }
+    .count-num { font-size: 22px; width: 50px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
+<div class="orb orb3"></div>
+
+<!-- Wallet Connect Modal -->
+<div class="modal-overlay" id="connectModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">&#x2715;</button>
+    <div style="font-size:17px;font-weight:700;margin-bottom:6px;">Select Wallet</div>
+    <div style="font-size:12px;color:var(--text2);margin-bottom:22px;font-family:'DM Mono',monospace;">Choose a wallet provider to continue</div>
+    <div class="wallet-options">
+      <div class="wallet-option" onclick="connectWallet('MetaMask')">
+        <div class="w-logo" style="background:#fff1e6;">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M21 4L13.5 9.5L15 6L21 4Z" fill="#E2761B"/><path d="M3 4L10.5 9.5L9 6L3 4Z" fill="#E4761B"/><path d="M18 16.5L15.5 20.5L20.5 21.5L21.5 16.5L18 16.5Z" fill="#E4761B"/><path d="M2.5 16.5L3.5 21.5L8.5 20.5L6 16.5L2.5 16.5Z" fill="#E4761B"/><path d="M8.2 10.8L6 14L10.9 14.2L10.7 9L8.2 10.8Z" fill="#E4761B"/><path d="M15.8 10.8L13.2 9L13.1 14.2L18 14L15.8 10.8Z" fill="#E4761B"/><path d="M8.5 20.5L10.6 19.4L8.8 16.5L8.5 20.5Z" fill="#E4761B"/><path d="M13.4 19.4L15.5 20.5L15.2 16.5L13.4 19.4Z" fill="#E4761B"/></svg>
+        </div>
+        <div><span class="w-name">MetaMask</span><span class="w-desc">Browser extension &amp; mobile</span></div>
+        <span class="w-arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="wallet-option" onclick="connectWallet('WalletConnect')">
+        <div class="w-logo" style="background:#e8f0ff;">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M6.1 8.3c3.3-3.2 8.5-3.2 11.8 0l.4.4c.2.2.2.4 0 .6l-1.3 1.3c-.1.1-.3.1-.4 0l-.5-.5c-2.3-2.2-6-2.2-8.3 0l-.6.5c-.1.1-.3.1-.4 0L5.5 9.3c-.2-.2-.2-.4 0-.6l.6-.4zm14.6 2.7l1.2 1.1c.2.2.2.4 0 .6l-5.2 5.1c-.2.2-.5.2-.7 0l-3.7-3.6c-.1-.1-.2-.1-.3 0l-3.7 3.6c-.2.2-.5.2-.7 0l-5.2-5.1c-.2-.2-.2-.4 0-.6l1.2-1.1c.2-.2.5-.2.7 0l3.7 3.6c.1.1.2.1.3 0l3.7-3.6c.2-.2.5-.2.7 0l3.7 3.6c.1.1.2.1.3 0l3.7-3.6c.2-.2.5-.2.7 0z" fill="#3B99FC"/></svg>
+        </div>
+        <div><span class="w-name">WalletConnect</span><span class="w-desc">QR code · any wallet app</span></div>
+        <span class="w-arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+      <div class="wallet-option" onclick="connectWallet('Coinbase Wallet')">
+        <div class="w-logo" style="background:#e8eeff;">
+          <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" fill="#1652F0"/><rect x="8" y="10" width="8" height="4" rx="2" fill="white"/></svg>
+        </div>
+        <div><span class="w-name">Coinbase Wallet</span><span class="w-desc">Self-custody · Coinbase app</span></div>
+        <span class="w-arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      </div>
+    </div>
+    <div class="sep">or</div>
+    <div class="secure-note">
+      <svg viewBox="0 0 16 16" fill="none"><path d="M8 2L3 4.5V8c0 3 2 5.5 5 6.5 3-1 5-3.5 5-6.5V4.5L8 2Z" stroke="var(--muted)" stroke-width="1.2" stroke-linejoin="round"/></svg>
+      Read-only connection. Your funds are never at risk.
+    </div>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="success-overlay" id="successOverlay">
+  <div class="success-card">
+    <div class="confetti" id="confettiContainer"></div>
+    <div class="success-ring">
+      <svg viewBox="0 0 36 36" fill="none"><path d="M8 18l7 7 13-14" stroke="var(--green)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="success-title">Claimed</div>
+    <div class="success-sub">Your ETH has been sent successfully.<br>Check your wallet balance shortly.</div>
+    <div class="success-amount">
+      <div class="success-eth">0.05</div>
+      <div class="success-eth-label">ETH · Sent to Wallet</div>
+    </div>
+    <div class="tx-row">
+      <span class="tx-label">TX</span>
+      <span class="tx-hash">0x7a3f1c2d9e4b8a0f6c5d2e1a3b7c9d0e4f2a8b6c</span>
+      <a class="tx-link" href="#" title="View on Etherscan">
+        <svg viewBox="0 0 13 13" fill="none"><path d="M2 11L11 2M11 2H6M11 2V7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </a>
+    </div>
+    <button class="btn-primary" onclick="closeSuccess()">Continue</button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Main page -->
+<div class="wrapper">
+
+  <div class="header">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 22 22" fill="none">
+          <path d="M11 2L3 8v5.5C3 17.6 6.5 21 11 22c4.5-1 8-4.4 8-8.5V8L11 2Z" stroke="white" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M11 7v8M8.5 10l2.5-3 2.5 3M8.5 14l2.5 3 2.5-3" stroke="white" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" opacity="0.65"/>
+        </svg>
+      </div>
+      <span class="logo-text">EtherDrop</span>
+    </div>
+    <div class="live-badge"><span class="live-dot"></span>Live Giveaway</div>
+    <h1>Claim Your<br><span class="grad">0.05 ETH</span></h1>
+    <p class="subtitle">Connect your wallet to verify eligibility<br>and receive your reward on-chain.</p>
+    <div class="countdown">
+      <div class="count-block"><span class="count-num" id="hours">02</span><span class="count-label">Hours</span></div>
+      <span class="colon">:</span>
+      <div class="count-block"><span class="count-num" id="mins">47</span><span class="count-label">Mins</span></div>
+      <span class="colon">:</span>
+      <div class="count-block"><span class="count-num" id="secs">33</span><span class="count-label">Secs</span></div>
+    </div>
+  </div>
+
+  <!-- Not connected -->
+  <div class="card anim" id="connectCard">
+    <div class="connect-inner">
+      <div class="connect-glyph">
+        <svg viewBox="0 0 30 30" fill="none">
+          <rect x="3" y="7" width="24" height="16" rx="3" stroke="var(--accent)" stroke-width="1.5"/>
+          <path d="M3 11h24" stroke="var(--accent)" stroke-width="1.5"/>
+          <rect x="6" y="15" width="5" height="3" rx="1" fill="var(--accent2)" opacity="0.8"/>
+          <rect x="13" y="15" width="8" height="3" rx="1" fill="var(--border)" opacity="0.5"/>
+        </svg>
+      </div>
+      <div class="connect-title">Verify Eligibility</div>
+      <p class="connect-desc">Connect your Ethereum wallet to check if your address qualifies for this ETH drop. 121 spots — <strong style="color:var(--text)">33 remaining.</strong></p>
+      <div class="wallet-options" style="margin-bottom:14px;">
+        <div class="wallet-option" onclick="openModal()">
+          <div class="w-logo" style="background:#fff1e6;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M21 4L13.5 9.5L15 6L21 4Z" fill="#E2761B"/><path d="M3 4L10.5 9.5L9 6L3 4Z" fill="#E4761B"/><path d="M18 16.5L15.5 20.5L20.5 21.5L21.5 16.5L18 16.5Z" fill="#E4761B"/><path d="M2.5 16.5L3.5 21.5L8.5 20.5L6 16.5L2.5 16.5Z" fill="#E4761B"/><path d="M8.2 10.8L6 14L10.9 14.2L10.7 9L8.2 10.8Z" fill="#E4761B"/><path d="M15.8 10.8L13.2 9L13.1 14.2L18 14L15.8 10.8Z" fill="#E4761B"/><path d="M8.5 20.5L10.6 19.4L8.8 16.5L8.5 20.5Z" fill="#E4761B"/><path d="M13.4 19.4L15.5 20.5L15.2 16.5L13.4 19.4Z" fill="#E4761B"/></svg>
+          </div>
+          <div><span class="w-name">MetaMask</span><span class="w-desc">Browser &amp; mobile</span></div>
+          <span class="w-arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+        <div class="wallet-option" onclick="openModal()">
+          <div class="w-logo" style="background:#e8f0ff;">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M6.1 8.3c3.3-3.2 8.5-3.2 11.8 0l.4.4c.2.2.2.4 0 .6l-1.3 1.3c-.1.1-.3.1-.4 0l-.5-.5c-2.3-2.2-6-2.2-8.3 0l-.6.5c-.1.1-.3.1-.4 0L5.5 9.3c-.2-.2-.2-.4 0-.6l.6-.4zm14.6 2.7l1.2 1.1c.2.2.2.4 0 .6l-5.2 5.1c-.2.2-.5.2-.7 0l-3.7-3.6c-.1-.1-.2-.1-.3 0l-3.7 3.6c-.2.2-.5.2-.7 0l-5.2-5.1c-.2-.2-.2-.4 0-.6l1.2-1.1c.2-.2.5-.2.7 0l3.7 3.6c.1.1.2.1.3 0l3.7-3.6c.2-.2.5-.2.7 0l3.7 3.6c.1.1.2.1.3 0l3.7-3.6c.2-.2.5-.2.7 0z" fill="#3B99FC"/></svg>
+          </div>
+          <div><span class="w-name">WalletConnect</span><span class="w-desc">Any wallet · QR scan</span></div>
+          <span class="w-arrow"><svg viewBox="0 0 16 16" fill="none"><path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="openModal()">Connect Wallet</button>
+    </div>
+  </div>
+
+  <!-- Connected / Claim -->
+  <div class="card anim" id="claimCard" style="display:none;">
+    <div class="reward-block">
+      <span class="eth-symbol">ETH</span>
+      <div class="eth-amount">0.05</div>
+      <div class="eth-unit">Ethereum Reward</div>
+      <div class="usd-equiv">&#8776; $187.40 USD at current rate</div>
+      <div class="network-tag">
+        <svg width="7" height="7" viewBox="0 0 7 7"><circle cx="3.5" cy="3.5" r="3.5" fill="var(--green)"/></svg>
+        Sepolia Testnet
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="stat-value" id="eligibleCount">121</div><div class="stat-label">Eligible</div></div>
+      <div class="stat"><div class="stat-value" id="claimedCount">88</div><div class="stat-label">Claimed</div></div>
+      <div class="stat"><div class="stat-value" id="remainCount">33</div><div class="stat-label">Remaining</div></div>
+    </div>
+    <div class="wallet-section">
+      <span class="field-label">Connected Wallet</span>
+      <div class="wallet-box">
+        <div class="status-dot"></div>
+        <div class="wallet-addr" id="walletAddr">0x4f3a...c91b</div>
+        <button class="icon-btn" onclick="copyAddr()" title="Copy address">
+          <svg viewBox="0 0 15 15" fill="none"><rect x="5" y="5" width="8" height="8" rx="1.5" stroke="currentColor" stroke-width="1.3"/><path d="M3 10V3a1 1 0 011-1h7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-label">Pool claimed</span>
+        <span class="progress-count" id="progressText">88 / 121</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width:72.7%"></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="claimBtn" onclick="claimReward()">Claim 0.05 ETH</button>
+    <button class="btn-ghost" onclick="disconnect()">Disconnect Wallet</button>
+  </div>
+
+  <!-- Feed -->
+  <div class="feed-card">
+    <div class="feed-header">
+      <span class="feed-title">Recent Claims</span>
+      <span class="feed-live"><span class="feed-live-dot"></span>Live</span>
+    </div>
+    <div id="feedList">
+      <div class="feed-item">
+        <div class="feed-avatar">A</div>
+        <div class="feed-info"><span class="feed-addr">0x7d2e...ff01</span><span class="feed-tx">tx: 0xa1b2...3c4d</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">2m ago</span></div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-avatar">K</div>
+        <div class="feed-info"><span class="feed-addr">0x1a9c...33ba</span><span class="feed-tx">tx: 0xf5e6...7a8b</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">5m ago</span></div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-avatar">M</div>
+        <div class="feed-info"><span class="feed-addr">0xf4b1...77de</span><span class="feed-tx">tx: 0xc9d0...e1f2</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">9m ago</span></div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-avatar">R</div>
+        <div class="feed-info"><span class="feed-addr">0x8e3d...aa20</span><span class="feed-tx">tx: 0x3a4b...5c6d</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">14m ago</span></div>
+      </div>
+      <div class="feed-item">
+        <div class="feed-avatar">J</div>
+        <div class="feed-info"><span class="feed-addr">0x2c7f...bb44</span><span class="feed-tx">tx: 0x7e8f...9a0b</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">18m ago</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="info-row">
+      Sepolia Testnet
+      <span class="info-dot">·</span>
+      <a href="#">Contract</a>
+      <span class="info-dot">·</span>
+      <a href="#">Audit</a>
+      <span class="info-dot">·</span>
+      <a href="#">FAQ</a>
+    </div>
+    <div class="powered">EtherDrop Protocol v2.1</div>
+  </div>
+
+</div>
+
+<script>
+  const state = { connected: false, wallet: '', claimed: false, claimed_count: 88, eligible: 121 };
+
+  // Countdown
+  let total = 2 * 3600 + 47 * 60 + 33;
+  setInterval(() => {
+    if (total <= 0) return;
+    total--;
+    document.getElementById('hours').textContent = String(Math.floor(total / 3600)).padStart(2,'0');
+    document.getElementById('mins').textContent  = String(Math.floor((total % 3600) / 60)).padStart(2,'0');
+    document.getElementById('secs').textContent  = String(total % 60).padStart(2,'0');
+  }, 1000);
+
+  // Modal
+  function openModal()  { document.getElementById('connectModal').classList.add('open'); }
+  function closeModal() { document.getElementById('connectModal').classList.remove('open'); }
+  document.getElementById('connectModal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+
+  // Connect
+  function connectWallet(provider) {
+    closeModal();
+    const wallets = ['0x4f3a21bc8d99...c91b','0x9e1f44aa2c77...b30a','0x3d8c55f0e112...74de'];
+    state.wallet = wallets[Math.floor(Math.random() * wallets.length)];
+    state.connected = true;
+    showToast('Connected via ' + provider);
+    setTimeout(() => {
+      document.getElementById('connectCard').style.display = 'none';
+      const cc = document.getElementById('claimCard');
+      cc.style.display = 'block';
+      cc.style.animation = 'fadeUp 0.6s cubic-bezier(.22,1,.36,1) both';
+      document.getElementById('walletAddr').textContent = state.wallet;
+    }, 350);
+  }
+
+  // Disconnect
+  function disconnect() {
+    state.connected = false; state.claimed = false;
+    document.getElementById('claimCard').style.display = 'none';
+    const cc = document.getElementById('connectCard');
+    cc.style.display = 'block';
+    cc.style.animation = 'fadeUp 0.6s cubic-bezier(.22,1,.36,1) both';
+    showToast('Wallet disconnected');
+    const btn = document.getElementById('claimBtn');
+    btn.disabled = false; btn.style.cssText = '';
+    btn.textContent = 'Claim 0.05 ETH';
+  }
+
+  // Claim
+  function claimReward() {
+    if (state.claimed) return;
+    const btn = document.getElementById('claimBtn');
+    btn.disabled = true;
+    btn.innerHTML = '<span class="spinner"></span>Awaiting confirmation...';
+    setTimeout(() => { btn.innerHTML = '<span class="spinner"></span>Processing transaction...'; }, 1800);
+    setTimeout(() => {
+      state.claimed = true; state.claimed_count++;
+      const rem = state.eligible - state.claimed_count;
+      document.getElementById('claimedCount').textContent = state.claimed_count;
+      document.getElementById('remainCount').textContent  = rem;
+      document.getElementById('progressText').textContent = `${state.claimed_count} / ${state.eligible}`;
+      document.getElementById('progressFill').style.width = (state.claimed_count / state.eligible * 100).toFixed(1) + '%';
+      addFeedItem(state.wallet);
+      document.getElementById('successOverlay').classList.add('open');
+      spawnConfetti();
+    }, 3800);
+  }
+
+  function closeSuccess() {
+    document.getElementById('successOverlay').classList.remove('open');
+    const btn = document.getElementById('claimBtn');
+    btn.textContent = 'Already Claimed';
+    btn.style.cssText = 'background:rgba(34,209,122,0.08);border:1px solid rgba(34,209,122,0.25);color:var(--green);box-shadow:none;';
+  }
+
+  // Feed
+  function addFeedItem(addr) {
+    const alpha = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
+    const letter = alpha[Math.floor(Math.random() * alpha.length)];
+    const short = addr.substring(0, 8) + '...' + addr.slice(-4);
+    const tx = '0x' + r(8) + '...' + r(4);
+    const el = document.createElement('div');
+    el.className = 'feed-item';
+    el.innerHTML = `<div class="feed-avatar" style="background:linear-gradient(135deg,var(--green),var(--accent))">${letter}</div>
+      <div class="feed-info"><span class="feed-addr">${short}</span><span class="feed-tx">tx: ${tx}</span></div>
+      <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">just now</span></div>`;
+    const list = document.getElementById('feedList');
+    list.insertBefore(el, list.firstChild);
+    if (list.children.length > 6) list.removeChild(list.lastChild);
+  }
+
+  function copyAddr() {
+    const a = document.getElementById('walletAddr').textContent;
+    navigator.clipboard?.writeText(a).catch(()=>{});
+    showToast('Address copied');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2600);
+  }
+
+  function spawnConfetti() {
+    const c = document.getElementById('confettiContainer');
+    const colors = ['#00d4ff','#6c4ff6','#e8b94a','#22d17a','#e8455a','#a899f8'];
+    for (let i = 0; i < 60; i++) {
+      const p = document.createElement('div');
+      p.className = 'confetti-piece';
+      p.style.cssText = `left:${Math.random()*100}%;top:-8px;background:${colors[Math.floor(Math.random()*colors.length)]};width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.6+Math.random()*2}s;animation-delay:${Math.random()*.5}s;animation-name:cFall;`;
+      c.appendChild(p);
+    }
+    setTimeout(() => c.innerHTML = '', 4500);
+  }
+
+  function r(n) { return [...Array(n)].map(()=>Math.floor(Math.random()*16).toString(16)).join(''); }
+
+  // Live feed sim
+  const pool = ['S','T','B','D','E','P','N','L','O','Z','W','F','G','H','C'];
+  setInterval(() => {
+    if (!document.getElementById('claimCard').style.display ||
+        document.getElementById('claimCard').style.display === 'none') {
+      const el = document.createElement('div');
+      el.className = 'feed-item';
+      el.innerHTML = `<div class="feed-avatar">${pool[Math.floor(Math.random()*pool.length)]}</div>
+        <div class="feed-info"><span class="feed-addr">0x${r(4)}...${r(4)}</span><span class="feed-tx">tx: 0x${r(4)}...${r(4)}</span></div>
+        <div class="feed-right"><span class="feed-amount">+0.05 ETH</span><span class="feed-time">just now</span></div>`;
+      const list = document.getElementById('feedList');
+      list.insertBefore(el, list.firstChild);
+      if (list.children.length > 6) list.removeChild(list.lastChild);
+    }
+  }, 13000);
+</script>
+</body>
+</html>
